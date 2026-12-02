@@ -25,18 +25,18 @@ check_numeric_vector <- function(x, name = deparse(substitute(x))) {
 }
 
 #' Input check
-#' 
-#' Checks that the input is an integer, and throws an error if it is not.
-#' 
+#'
+#' Checks that the input is an natural number, and throws an error if it is not.
+#'
 #' @param x     Input to check.
 #' @param name  String. Name of the variable for error messages (default: de-
 #'              parsed expression of \code{x}).
-#' 
+#'
 #' @return TRUE
-#' 
+#'
 #' @keywords internal
 #' @noRd
-check_integer_scalar <- function(x, name = deparse(substitute(x))) {
+check_natural_scalar <- function(x, name = deparse(substitute(x))) {
   if (!is.numeric(x) || length(x) != 1 || x != as.integer(x) || x<1) {
     stop(sprintf("'%s' must be a natural number.", name))
   }
@@ -65,20 +65,20 @@ check_significance_level <- function(x, name = deparse(substitute(x))) {
 }
 
 #' Input check
-#' 
-#' Checks that the input is a valid penalisation order, and throws an error if 
+#'
+#' Checks that the input is a valid penalisation order, and throws an error if
 #' it is not.
-#' 
+#'
 #' @param x     Input to check.
 #' @param name  String. Name of the variable for error messages (default: de-
 #'              parsed expression of \code{x}).
-#' 
+#'
 #' @return TRUE
-#' 
+#'
 #' @keywords internal
 #' @noRd
 check_penalisation_order <- function(x, name = deparse(substitute(x))) {
-  check_integer_scalar(x, name)
+  check_natural_scalar(x, name)
   if (!(x %in% c(1,2,3,4,5,6))) {
     stop(sprintf("'%s' can only attain the values 1,2,3,4,5,6.", name))
   }

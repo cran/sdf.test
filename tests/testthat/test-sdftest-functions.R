@@ -44,6 +44,12 @@ test_that("nulldistr_estimator computes the statistic correctly", {
     sdf2acf = fake_sdf2acf
   )
   
+  local_mocked_bindings(
+    logsdf_estimator = fake_logsdf,
+    logsdf_estimator_w = fake_logsdf,
+    sdf2acf = fake_sdf2acf
+  )
+  
   X1 <- rnorm(10)
   n1 <- length(X1)
   n2 <- 8

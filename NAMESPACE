@@ -2,7 +2,9 @@
 
 S3method(print,test)
 export(sdf.test)
-importFrom(stats,ecdf)
-importFrom(stats,quantile)
-importFrom(stats,rnorm)
-importFrom(stats,toeplitz)
+importFrom(stats,
+  ecdf,
+  quantile,
+  rnorm,
+  toeplitz
+)

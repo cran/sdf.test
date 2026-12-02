@@ -62,16 +62,14 @@ distribution (default \code{1}).}
 \value{
 An object of class \code{"test"}, which is a list containing the
 following components:
-\itemize{
-\item \code{result}: Logical. \code{TRUE} if the null hypothesis of
-equality of spectral densities is accepted by the test,
-\code{FALSE} otherwise.
-\item \code{S}: Value of the statistic.
-\item \code{quantile}: Empirical quantile used for the test.
-\item \code{p-value}: p-value of the test according to the
-empirical null distribution.
-\item \code{nulldistr}: Vector of empirical null distribution.
-}
+\item{result}{Logical. \code{TRUE} if the null hypothesis of equality
+of spectral densities is not rejected by the test, \code{FALSE}
+otherwise.}
+\item{S}{Value of the statistic.}
+\item{quantile}{Empirical quantile used for the test.}
+\item{pval}{p-value of the test according to the empirical null
+distribution.}
+\item{nulldistr}{Vector of empirical null distribution.}
 }
 \description{
 Performs the test for equality of spectral densities of two time series.
@@ -95,20 +93,16 @@ sdf.test(
 }
 
 # --- Example 3: Using EEG dataset ---
-\donttest{
-data(eeg_data)
-X1 <- subset(eeg_data, condition == "first_frontal_tDCS")$signal
-X2 <- subset(eeg_data, condition == "second_frontal_tDCS")$signal
-test <- sdf.test(
-  X1 = X1, X2 = X2,
-  q1 = 4, method1 = "ML", Te = 2100, alpha = 0.05, cores = 50
-)
-test
-}
+# Takes a long time; run it with:
+# demo("eeg", package = "sdf.test")
 
 }
 \references{
 Nadin, Krivobokova, Enikeeva (2026). Nonparametric two sample test of
 spectral densities.
 \url{https://arxiv.org/abs/2602.10774}
+}
+\seealso{
+\code{demo("eeg", package = "sdf.test")} for the EEG application
+from Nadin, Krivobokova, Enikeeva (2026).
 }

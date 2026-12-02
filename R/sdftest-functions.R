@@ -49,9 +49,20 @@ nulldistr_estimator <- function(
 ) {
 
   ### --- Input checks ---
-  check_integer_scalar(N)
-  check_integer_scalar(cores)
-
+  check_natural_scalar(N)
+  check_natural_scalar(cores)
+  if (cores > 1) {
+    pkgs <- c("foreach", "doParallel")
+    missing_pkgs <- pkgs[!vapply(pkgs, requireNamespace, logical(1),
+                                 quietly = TRUE)]
+    if (length(missing_pkgs) > 0) {
+      stop("Parallel computation (cores > 1) requires the package(s) ",
+           paste(missing_pkgs, collapse = ", "),
+           ". Install them with install.packages(), or set cores = 1.",
+           call. = FALSE)
+    }
+  }
+  
   ### --- variables setting ---
   n1 <- length(X1)
   shift1 <- (digamma(m1/2) - log(m1/2))/sqrt(2)
@@ -77,24 +88,27 @@ nulldistr_estimator <- function(
   acf2 <- sdf2acf(sdf2_temp)
   Sigma2 <- toeplitz(acf2)
   R2 <- t(chol(Sigma2))
-
+  
+  DR1 <- D1 %*% R1
+  DR2 <- D2 %*% R2
+  
   ### --- Monte Carlo sampling ---
   if (cores==1) {
     ### --- No parallel ---
     S <- rep(0,N)
     Z1 <- matrix(rnorm(n1 * N), n1, N)
     Z2 <- matrix(rnorm(n2 * N), n2, N)
+    W1_all <- (DR1 %*% Z1)^2
+    W2_all <- (DR2 %*% Z2)^2
     for (i in 1:N) {
-      X1_temp <- R1%*%Z1[, i]
-      X2_temp <- R2%*%Z2[, i]
-      g1_temp <- logsdf_estimator(
-        X = X1_temp, Te = Te, m = m1,
-        shift = shift1, q = q1, D = D1,
+      g1_temp <- logsdf_estimator_w(
+        w = W1_all[, i], Te = Te, m = m1,
+        shift = shift1, q = q1,
         method = method1, f_true = f1_true, evals = evals1
       )
-      g2_temp <- logsdf_estimator(
-        X = X2_temp, Te = Te, m = m2,
-        shift = shift2, q = q2, D = D2,
+      g2_temp <- logsdf_estimator_w(
+        w = W2_all[, i], Te = Te, m = m2,
+        shift = shift2, q = q2,
         method = method2, f_true = f2_true, evals = evals2
       )
       S[i] <- mean((g1_temp - g2_temp)^2)
@@ -105,19 +119,20 @@ nulldistr_estimator <- function(
     cl <- parallel::makeCluster(cores)
     on.exit(parallel::stopCluster(cl), add = TRUE)
     doParallel::registerDoParallel(cl)
-
+    
     ### --- Iterations ---
-    S <- foreach::foreach(n=1:N, .combine = c) %dopar% {
-      X1_temp <- R1%*%rnorm(n1)
-      X2_temp <- R2%*%rnorm(n2)
-      g1_temp <- logsdf_estimator(
-        X = X1_temp, Te = Te, m = m1,
-        shift = shift1, q = q1, D = D1,
+    S <- foreach::foreach(n=1:N, .combine = c, .packages = "sdf.test") %dopar% {
+      
+      w1_temp <- (DR1%*%rnorm(n1))^2
+      w2_temp <- (DR2%*%rnorm(n2))^2
+      g1_temp <- logsdf_estimator_w(
+        w = w1_temp, Te = Te, m = m1,
+        shift = shift1, q = q1,
         method = method1, f_true = f1_true, evals = evals1
       )
-      g2_temp <- logsdf_estimator(
-        X = X2_temp, Te = Te, m = m2,
-        shift = shift2, q = q2, D = D2,
+      g2_temp <- logsdf_estimator_w(
+        w = w2_temp, Te = Te, m = m2,
+        shift = shift2, q = q2,
         method = method2, f_true = f2_true, evals = evals2
       )
       return(mean((g1_temp - g2_temp)^2))
@@ -160,16 +175,14 @@ nulldistr_estimator <- function(
 #'
 #' @return An object of class \code{"test"}, which is a list containing the
 #'         following components:
-#'         \itemize{
-#'         \item \code{result}: Logical. \code{TRUE} if the null hypothesis of
-#'              equality of spectral densities is accepted by the test,
-#'              \code{FALSE} otherwise.
-#'         \item \code{S}: Value of the statistic.
-#'         \item \code{quantile}: Empirical quantile used for the test.
-#'         \item \code{p-value}: p-value of the test according to the
-#'              empirical null distribution.
-#'         \item \code{nulldistr}: Vector of empirical null distribution.
-#'         }
+#'         \item{result}{Logical. \code{TRUE} if the null hypothesis of equality
+#'              of spectral densities is not rejected by the test, \code{FALSE}
+#'              otherwise.}
+#'         \item{S}{Value of the statistic.}
+#'         \item{quantile}{Empirical quantile used for the test.}
+#'         \item{pval}{p-value of the test according to the empirical null
+#'              distribution.}
+#'         \item{nulldistr}{Vector of empirical null distribution.}
 #'
 #' @examples
 #' # --- Example 1: Using random data ---
@@ -190,21 +203,16 @@ nulldistr_estimator <- function(
 #' }
 #' 
 #' # --- Example 3: Using EEG dataset ---
-#' \donttest{
-#' data(eeg_data)
-#' X1 <- subset(eeg_data, condition == "first_frontal_tDCS")$signal
-#' X2 <- subset(eeg_data, condition == "second_frontal_tDCS")$signal
-#' test <- sdf.test(
-#'   X1 = X1, X2 = X2,
-#'   q1 = 4, method1 = "ML", Te = 2100, alpha = 0.05, cores = 50
-#' )
-#' test
-#' }
+#' # Takes a long time; run it with:
+#' # demo("eeg", package = "sdf.test")
 #'
 #' @references
 #' Nadin, Krivobokova, Enikeeva (2026). Nonparametric two sample test of
 #' spectral densities.
 #' \url{https://arxiv.org/abs/2602.10774}
+#' 
+#' @seealso \code{demo("eeg", package = "sdf.test")} for the EEG application
+#'          from Nadin, Krivobokova, Enikeeva (2026).
 #'
 #' @export
 sdf.test <- function(
@@ -221,7 +229,7 @@ sdf.test <- function(
   check_significance_level(alpha)
   check_penalisation_order(q1)
   check_penalisation_order(q2)
-  check_integer_scalar(Te)
+  check_natural_scalar(Te)
   check_method(x = method1, namex = "method1", f = f1_true, namef = "f1_true")
   check_method(x = method2, namex = "method2", f = f2_true, namef = "f2_true")
 

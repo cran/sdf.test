@@ -12,6 +12,7 @@ Nonparametric method for testing the equality of the spectral densities of two t
 
 Authors:
 \itemize{
+  \item Ilaria Nadin \email{ilaria.nadin@gmail.com}
   \item Tatyana Krivobokova
   \item Farida Enikeeva
   \item Karolina Klockmann

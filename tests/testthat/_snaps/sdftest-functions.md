@@ -1,7 +1,7 @@
-# print_test snapshot
+# print.test snapshot
 
     Code
-      print_test(x)
+      print.test(x)
     Output
       
       	 Test for Equality of Spectral Densities 

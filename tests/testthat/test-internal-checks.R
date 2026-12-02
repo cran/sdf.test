@@ -33,25 +33,25 @@ test_that("check_numeric_vector uses custom name in error message", {
 })
 
 ################################################################################
-# --------------------------- check_integer_scalar --------------------------- #
+# --------------------------- check_natural_scalar --------------------------- #
 ################################################################################
 
-test_that("check_integer_scalar accepts valid input", {
-  expect_invisible(check_integer_scalar(1))
+test_that("check_natural_scalar accepts valid input", {
+  expect_invisible(check_natural_scalar(1))
 })
 
-test_that("check_integer_scalar rejects invalid input", {
-  expect_error(check_integer_scalar("a"), "must be a natural number.")
-  expect_error(check_integer_scalar(list(1)), "must be a natural number.")
-  expect_error(check_integer_scalar(1.5), "must be a natural number.")
-  expect_error(check_integer_scalar(pi), "must be a natural number.")
-  expect_error(check_integer_scalar(0), "must be a natural number.")
-  expect_error(check_integer_scalar(-3), "must be a natural number.")
-  expect_error(check_integer_scalar(c(1,2)), "must be a natural number.")
+test_that("check_natural_scalar rejects invalid input", {
+  expect_error(check_natural_scalar("a"), "must be a natural number.")
+  expect_error(check_natural_scalar(list(1)), "must be a natural number.")
+  expect_error(check_natural_scalar(1.5), "must be a natural number.")
+  expect_error(check_natural_scalar(pi), "must be a natural number.")
+  expect_error(check_natural_scalar(0), "must be a natural number.")
+  expect_error(check_natural_scalar(-3), "must be a natural number.")
+  expect_error(check_natural_scalar(c(1,2)), "must be a natural number.")
 })
 
-test_that("check_integer_scalar uses custom variable name in error message", {
-  expect_error(check_integer_scalar(0, name = "CustomName"), "CustomName")
+test_that("check_natural_scalar uses custom variable name in error message", {
+  expect_error(check_natural_scalar(0, name = "CustomName"), "CustomName")
 })
 
 ################################################################################
